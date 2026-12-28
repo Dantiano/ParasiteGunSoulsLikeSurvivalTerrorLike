@@ -1,1 +1,63 @@
 @import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0b0708;
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    font-family: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-hud {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92), 0 0 1px rgba(0, 0, 0, 0.95);
+}
+
+input[type='range'].mito-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(239, 231, 226, 0.22);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type='range'].mito-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background: #c93b42;
+  border: 1px solid #efe7e2;
+  cursor: pointer;
+}
+
+input[type='range'].mito-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background: #c93b42;
+  border: 1px solid #efe7e2;
+  cursor: pointer;
+}

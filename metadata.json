@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Mito Eve: Torre Vermelha",
+  "description": "Ação e terror de sobrevivência em primeira pessoa na Delegacia 14 — Subsolo da Torre Vermelha.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
