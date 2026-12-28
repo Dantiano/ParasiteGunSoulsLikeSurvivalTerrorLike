@@ -84,3 +84,17 @@
 - **Testes:** `15/15` unit tests (`rules.test.ts` + `pathfinding.test.ts`), `tsc --noEmit` = `0` erros, `vite build` OK.
 - **Restrições preservadas:** zero HDRI, zero reflexo de asfalto/água, zero SSS, zero volumetria pesada, zero DoF, zero motion blur, zero sombra dinâmica macia, zero `EffectComposer`.
 
+## Sub-etapas de Fundação (Fases 3, 4, 5, 6 e 8-base)
+**Data:** 2026-12-28 · **Objetivo:** preparar todos os módulos puros da campanha antes da integração principal (sem alterar nem quebrar o vertical slice jogável da Fase 1).
+
+| Sub-etapa | Módulos | Commit | Evidência medida |
+|---|---|---|---|
+| Fase 3 (Labirinto + Colisão + Mesh) | `src/world/labirinto.ts`, `colisaoLabirinto.ts`, `andarMesh.ts` | `667a5c0` | `8×8` determinístico 100% conexo, **`0/12` amostras na parede** com A*, anti-tunneling em passo de `15 m`, **`4` draw calls/andar** (`InstancedMesh` + Trim Sheet) + `dispose()` |
+| Fase 4 (Progressão 1..10) | `src/game/progressao.ts` | `99b3960` | Andar 1 = `FASE1_BALANCE`, Patrulheiro no andar `4`, chefes `5`/`10`, TTK andar `10` ≥ `2.5 s` mesmo com arma `+75%` |
+| Fase 5 (História & 4 Finais) | `src/game/historia.ts` | `f98118b` | `ANDAR_TEXTO` (1..10) com `4` janelas do Caio; 4/4 respeitadas → `caio_salvo`, 1 violada → `vitoria`, morte → `queda`, fuga → `sobrevivencia` |
+| Fase 6 (Economia & Save) | `src/game/economia.ts`, `save.ts` | `fc0b31d` | Bloqueia saldo negativo, item inválido e rank máximo; save versionado (`mito_eve_save_v1`) tolerante a JSON corrompido |
+| Fase 8-base (Chefes) | `src/game/chefe.ts` | `34a2921` | `sindica_prototipo` (andar 5) e `nucleo` (andar 10), janela vulnerável `2×` dano e `stagger` |
+
+- **Suíte total:** **`29/29` testes unitários passando**, `tsc --noEmit` = **`0` erros**, `vite build` OK.
+
+

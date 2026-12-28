@@ -1,14 +1,20 @@
 # ESTADO — Mito Eve × Torre Vermelha
 
-> Atualizado após conclusão da Fase 2 + 12 técnicas visuais/áudio leves (2026-12-28).
+> Atualizado após conclusão das sub-etapas de fundação (Fases 3, 4, 5, 6 e 8-base) — 2026-12-28.
 
 ## O que existe neste repositório
-- **Base:** Vite + TypeScript + Three.js (`src/core/`, `src/world/`, `src/entities/`, `src/combat/`, `src/input/`, `src/ai/`, `src/ui/`).
+- **Base:** Vite + TypeScript + Three.js (`src/core/`, `src/world/`, `src/entities/`, `src/combat/`, `src/input/`, `src/ai/`, `src/game/`, `src/ui/`).
 - **Fase 1 concluída localmente:** Teatro/Subsolo (Andar -1 da Delegacia 14) com fenda revelando a **Torre Vermelha** (halo carmesim + farol pulsante), refletor com feixe ancorado, cortinas drapeadas, fita policial listrada, Iara em 1ª pessoa (pistola com duas mãos/mangas, blowback, respiração, corrida e recarga com carregador), mutante Lanterninha (braço direito anatômico gigante, ombro fechado, sem z-fighting), controles completos (Touch multitoque + Teclado/Mouse com Pointer Lock + Gamepad Bluetooth/USB), troca automática, remapeamento, áudio procedural, morte, vitória e reinício.
 - **Fase 2 concluída localmente:** Pathfinding **A* octil** (`src/ai/pathfinding.ts`, grade `0.5 m`, prevenção de corte diagonal de quinas, snap para célula caminhável mais próxima, desacoplado de React/Three.js). O mutante deixou de andar em linha reta e agora contorna pilares e fileiras de poltronas com recálculo a cada `0.22 s` (ou se Iara andar `> 0.55 m`).
 - **Pacote visual/áudio leve (12/12 concluídos localmente):** Color grade unificado, ruído procedural, bump map reutilizando texturas `64×64`, roughness map, luzes práticas (fluorescentes falhando + emergência vermelha), AO falso pre-calculado, light baking em vertex colors, partículas de poeira/névoa no pool zero-GC, bloom leve seletivo aditivo (`Bloom leve` no menu), **Trim Sheet único `256×128`** (`49 → 45` dc), frustum culling auditado + matrizes estáticas congeladas e áudio por síntese com passos, zumbido de fluorescente e controle real de volume (`Som/Perf.`).
+- **Sub-etapas de fundação da campanha (prontas e testadas, desacopladas de React):**
+  - **Fase 3:** `src/world/labirinto.ts` (`8×8` determinístico + loops + BFS conexo), `src/world/colisaoLabirinto.ts` (`soX → soZ → resolveArenaBounds` anti-tunneling) e `src/world/andarMesh.ts` (`InstancedMesh` + Trim Sheet, **4 draw calls/andar** + `dispose()` total).
+  - **Fase 4:** `src/game/progressao.ts` (andares `1..10`, Patrulheiro no andar `4`, chefes `5`/`10`, TTK andar `10` ≥ `2.5 s` mesmo com arma `+75%`).
+  - **Fase 5:** `src/game/historia.ts` (`ANDAR_TEXTO` 1..10, 4 finais: `caio_salvo`, `vitoria`, `sobrevivencia`, `queda`, flag `violouJanelaCaio`).
+  - **Fase 6:** `src/game/economia.ts` (DNA/upgrades com validação contra saldo negativo/item inválido/rank máximo) e `src/game/save.ts` (save versionado `mito_eve_save_v1` tolerante a JSON corrompido).
+  - **Fase 8 (base):** `src/game/chefe.ts` (máquina de estados `chase → sweep_windup → sweep_active → window_open (2× dano) → stagger → defeated` para `sindica_prototipo` e `nucleo`).
 - **Orçamento verificado (`844×390`, `bloomLeve: true`):** **`45` draw calls** (limite `< 50`; **`42` dc** com `Bloom leve` desligado), **`3.978` triângulos**, **`0` sombras dinâmicas**, **`1` luz dinâmica**, `0` erros JS / `0` avisos no console.
-- **Testes:** `15/15` unit tests (`src/combat/rules.test.ts` + `src/ai/pathfinding.test.ts`), `tsc --noEmit` = `0` erros, `vite build` OK, média A* = `0.26 ms` por consulta.
+- **Testes:** **`29/29`** unit tests passando (`rules`, `pathfinding`, `labirinto`, `progressao`, `historia`, `economiaSave`, `chefe`), `tsc --noEmit` = `0` erros, `vite build` OK.
 - **Nota de FPS:** Headless Chromium usa SwiftShader com `fenceSync` + `setTimeout(80)` (`~12.5 FPS` teto estável após `smoothedFps` decair de `60`). Celular físico real = **não testado**.
 
 ## Evidência Fase 2 (Playwright headless)
