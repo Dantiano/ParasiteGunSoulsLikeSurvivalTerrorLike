@@ -36,6 +36,9 @@ import { ArmaViewmodel } from '../entities/arma';
 import { MutanteEntity } from '../entities/mutante';
 import { InputHub } from '../input/input';
 import { TeatroSubsolo } from '../world/teatro';
+import { generateMazeFloor, type MazeFloorData } from '../world/labirinto';
+import { buildAndarMesh, type AndarMeshBundle } from '../world/andarMesh';
+import { moveEntityInMaze } from '../world/colisaoLabirinto';
 import {
   applyDamageToMutant,
   applyDamageToPlayer,
@@ -100,6 +103,9 @@ const _mutantPos = { x: 0, z: -4.2 };
 export class GameController {
   readonly engine: RenderEngine;
   readonly teatro: TeatroSubsolo;
+  private maze: MazeFloorData | null = null;
+  private andarMesh: AndarMeshBundle | null = null;
+  private labirintoAtivo = false;
   readonly navGrid: NavGrid;
   readonly mutante: MutanteEntity;
   readonly arma: ArmaViewmodel;
@@ -163,6 +169,10 @@ export class GameController {
 
     this.engine = new RenderEngine(container, this.options);
     this.teatro = new TeatroSubsolo();
+    this.maze = generateMazeFloor(42, { mutantCount: 2, supplyCount: 2 });
+    this.andarMesh = buildAndarMesh(this.maze);
+    this.engine.scene.add(this.andarMesh.group);
+    this.andarMesh.group.visible = false;
     this.navGrid = buildNavGrid(
       this.teatro.halfW,
       this.teatro.stageZ,
@@ -214,6 +224,7 @@ export class GameController {
     this.exposeDebugHook();
     this.setPhase(autoStart ? 'playing' : 'title');
     if (autoStart) this.resetEntities();
+    else this.syncCamera(0);
     this.emitHud(true);
 
     this.lastFrameMs = performance.now();
@@ -273,6 +284,7 @@ export class GameController {
       activeDevice: () => this.input.getActiveDevice(),
       connectedGamepad: () => this.input.getConnectedGamepad(),
       pointerLocked: () => this.input.isPointerLocked(),
+      alternarLabirinto: () => this.alternarLabirinto(),
       iniciar: () => this.startRun(),
       pausar: () => this.togglePause(),
       interagir: () => this.input.triggerInteract(),
@@ -387,6 +399,14 @@ export class GameController {
       phase === 'victory' || phase === 'defeat' ? 'gameover' : phase;
     document.body.dataset.outcome = phase === 'victory' || phase === 'defeat' ? phase : '';
     this.arma.group.visible = phase === 'playing' || phase === 'paused';
+  }
+
+  alternarLabirinto(): void {
+    this.labirintoAtivo = !this.labirintoAtivo;
+    if (this.andarMesh) this.andarMesh.group.visible = this.labirintoAtivo;
+    this.teatro.group.visible = !this.labirintoAtivo;
+    this.repathTimer = 0;
+    this.emitHud(true);
   }
 
   private resetEntities(): void {
